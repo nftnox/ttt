@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hoćeš izaći sa mnom?</title>
+<style>
+  :root{
+    --paper: #fff6ef;
+    --paper-2: #fdeee2;
+    --ink: #3b1e2b;
+    --ink-soft: #6b4557;
+    --accent: #ff5d8f;
+    --accent-deep: #e23f6e;
+    --gold: #ffc94d;
+    --tape: #bfe3da;
+    --tape-2: #ffd9e6;
+    --muted: #c9a9b4;
+    --ring: rgba(255, 93, 143, .35);
+  }
+  *{ box-sizing: border-box; }
+
+  body{
+    min-height: 100dvh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(16px, 5vw, 40px);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--accent) 14%, transparent) 0, transparent 40%),
+      radial-gradient(circle at 85% 75%, color-mix(in srgb, var(--gold) 16%, transparent) 0, transparent 42%),
+      radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--accent) 10%, transparent) 0, transparent 30%),
+      var(--paper);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  .card{
+    position: relative;
+    width: min(440px, 100%);
+    background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    border-radius: 22px;
+    padding: clamp(28px, 6vw, 44px) clamp(22px, 6vw, 34px) 30px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.4) inset,
+      0 24px 60px -20px rgba(59,30,43,.35);
+    border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+    animation: rise .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise{
+    from{ opacity: 0; transform: translateY(18px) scale(.98); }
+    to{ opacity: 1; transform: none; }
+  }
+
+  .tape{
+    position: absolute;
+    width: 78px; height: 28px;
+    top: -14px;
+    opacity: .85;
+    border-radius: 3px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .tape-left{ left: -18px; background: var(--tape-2); transform: rotate(-16deg); }
+  .tape-right{ right: -18px; background: var(--tape); transform: rotate(14deg); }
+
+  .eyebrow{
+    margin: 0 0 6px;
+    font-family: 'Consolas', 'SFMono-Regular', monospace;
+    font-size: .72rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .headline{
+    margin: 0 0 6px;
+    text-align: center;
+    font-family: 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', cursive;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 7vw, 2.35rem);
+    line-height: 1.18;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .headline.small{ font-size: clamp(1.4rem, 6vw, 1.8rem); margin-bottom: 16px; }
+
+  .scene{ display: none; }
+  .scene.active{ display: block; animation: fadein .4s ease both; }
+  @keyframes fadein{ from{ opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+
+  .attempts{
+    text-align: center;
+    font-family: 'Consolas', monospace;
+    font-size: .78rem;
+    color: var(--ink-soft);
+    min-height: 1.2em;
+    margin: 4px 0 0;
+  }
+
+  .action-zone{
+    position: relative;
+    height: clamp(160px, 42vw, 210px);
+    margin-top: 18px;
+  }
+
+  .btn{
+    position: absolute;
+    top: 50%;
+    border: none;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: clamp(1rem, 4vw, 1.15rem);
+    padding: 14px 26px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .btn:focus-visible{ outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .btn.yes{
+    left: 36%;
+    transform: translate(-50%, -50%) scale(var(--grow, 1));
+    background: var(--accent);
+    color: #fff8fa;
+    box-shadow: 0 10px 24px -8px var(--ring), 0 0 0 0 var(--ring);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease, background .2s ease;
+  }
+  .btn.yes:hover{ background: var(--accent-deep); }
+  .btn.yes.buzz{ animation: buzz .5s ease; }
+  @keyframes buzz{
+    0%,100%{ transform: translate(-50%,-50%) scale(var(--grow,1)) rotate(0); }
+    25%{ transform: translate(-50%,-50%) scale(var(--grow,1)) rotate(-4deg); }
+    75%{ transform: translate(-50%,-50%) scale(var(--grow,1)) rotate(4deg); }
+  }
+
+  .btn.no{
+    left: 66%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    color: var(--ink-soft);
+    border: 2px solid var(--muted);
+    transition: left .14s ease-out, top .14s ease-out;
+  }
+  .btn.no.snap{ transition: none; }
+
+  .taunt{
+    text-align: center;
+    min-height: 1.4em;
+    margin: 10px 0 0;
+    font-size: .88rem;
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .cal-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-header span{
+    font-weight: 700;
+    text-transform: capitalize;
+    font-family: 'Consolas', monospace;
+    font-size: .95rem;
+    letter-spacing: .02em;
+  }
+  .cal-nav{
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--muted);
+    background: transparent;
+    color: var(--ink);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .cal-nav:disabled{ opacity: .3; cursor: default; }
+
+  .cal-grid{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .cal-dow{
+    text-align: center;
+    font-size: .68rem;
+    color: var(--ink-soft);
+    font-family: 'Consolas', monospace;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+  }
+  .cal-day{
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font-size: .9rem;
+    cursor: pointer;
+    min-height: 38px;
+  }
+  .cal-day:disabled{ color: var(--muted); cursor: default; }
+  .cal-day:not(:disabled):hover{ background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .cal-day.selected{
+    background: var(--accent);
+    color: #fff8fa;
+    font-weight: 700;
+  }
+  .cal-day.empty{ visibility: hidden; }
+
+  .time-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .pill{
+    flex: 1 1 auto;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--muted);
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Consolas', monospace;
+    font-size: .85rem;
+    cursor: pointer;
+  }
+  .pill.selected{
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .custom-time{
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin: -8px 0 16px;
+  }
+  .custom-time.show{ display: flex; }
+  .custom-time input{
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--muted);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Consolas', monospace;
+  }
+
+  .btn.confirm{
+    position: static;
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: var(--accent);
+    color: #fff8fa;
+    text-decoration: none;
+    box-shadow: 0 10px 24px -10px var(--ring);
+  }
+  .btn.confirm:disabled{
+    background: var(--muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn.ghost{
+    position: static;
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--muted);
+    color: var(--ink-soft);
+  }
+
+  .done-text{
+    text-align: center;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+  }
+  .receipt{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Consolas', monospace;
+    font-size: .78rem;
+    color: var(--accent-deep);
+    margin: 0 0 20px;
+  }
+  #copyBtn{ font-size: .85rem; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001s !important; transition-duration: .001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="tape tape-left"></div>
+  <div class="tape tape-right"></div>
+
+  <section id="scene-ask" class="scene active">
+    <p class="eyebrow">psst, samo za tebe</p>
+    <h1 class="headline">Hoćeš<br>mi dati?</h1>
+    <p class="attempts" id="attempts"></p>
+    <div class="action-zone" id="actionZone">
+      <button class="btn yes" id="yesBtn" type="button">Da </button>
+      <button class="btn no" id="noBtn" type="button">Ne</button>
+    </div>
+    <p class="taunt" id="taunt">&nbsp;</p>
+  </section>
+
+  <section id="scene-calendar" class="scene">
+    <p class="eyebrow">odlična odluka</p>
+    <h2 class="headline small">Kad se nađemo?</h2>
+    <div class="cal-header">
+      <button class="cal-nav" id="prevMonth" type="button" aria-label="Prethodni mjesec">‹</button>
+      <span id="monthLabel"></span>
+      <button class="cal-nav" id="nextMonth" type="button" aria-label="Sljedeći mjesec">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="time-row" id="timeRow"></div>
+    <div class="custom-time" id="customTimeWrap">
+      <input type="time" id="customTimeInput" />
+    </div>
+    <button class="btn confirm" id="confirmBtn" type="button" disabled>Potvrdi termin</button>
+  </section>
+
+  <section id="scene-done" class="scene">
+    <p class="eyebrow">misija izvršena 🎯</p>
+    <h2 class="headline small">Uspješno ste potvrdili!</h2>
+    <p class="done-text">Termin: <strong id="doneWhen"></strong></p>
+    <p class="done-text">Zapečaćeno u  bazi podataka. Otkazivanje je moguće samo uz pismeno obrazloženje, notarski ovjereno.</p>
+    <p class="receipt" id="receipt">poslano ✓✓ <span id="receiptState">dostavljeno</span></p>
+    <button class="btn ghost" id="copyBtn" type="button">Kopiraj detalje</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  // FormSubmit target: mail that gets notified with the chosen date/time.
+  // First-ever submission to a new address requires one manual click on the
+  // activation e-mail FormSubmit sends — after that it's fully automatic.
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/nftnox@gmail.com";
+
+  var sceneAsk = document.getElementById('scene-ask');
+  var sceneCal = document.getElementById('scene-calendar');
+  var sceneDone = document.getElementById('scene-done');
+  function showScene(el){
+    [sceneAsk, sceneCal, sceneDone].forEach(function(s){ s.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  // ---- "No" button that can never actually be chosen ----
+  var actionZone = document.getElementById('actionZone');
+  var yesBtn = document.getElementById('yesBtn');
+  var noBtn = document.getElementById('noBtn');
+  var attemptsEl = document.getElementById('attempts');
+  var tauntEl = document.getElementById('taunt');
+
+  var taunts = [
+    "haha, ne 😏", "probaj ponovo", "ne ide to tako", "sudbina kaže DA",
+    "blizu si… ali ne", "ma daaaj", "ne danas, ne sutra", "uporan/na si, sviđa mi se",
+    "taj gumb je ukrasni", "pokušaj s druge strane"
+  ];
+  var attempts = 0;
+  var noPos = { left: 66, top: 50 };
+  var lastPointer = null; // {x,y} in viewport coords
+
+  function pctToPoint(rect, p){
+    return {
+      x: rect.left + (p.left / 100) * rect.width,
+      y: rect.top + (p.top / 100) * rect.height
+    };
+  }
+
+  function randomPos(avoidPoint, rect){
+    var best = null, bestScore = -1;
+    for (var i = 0; i < 10; i++){
+      var cand = { left: 10 + Math.random() * 80, top: 16 + Math.random() * 70 };
+      var cp = pctToPoint(rect, cand);
+      var dYes = Math.hypot(cp.x - pctToPoint(rect, {left:36, top:50}).x, cp.y - pctToPoint(rect, {left:36, top:50}).y);
+      var dPointer = avoidPoint ? Math.hypot(cp.x - avoidPoint.x, cp.y - avoidPoint.y) : 9999;
+      var score = Math.min(dYes, dPointer);
+      if (score > bestScore){ bestScore = score; best = cand; }
+    }
+    return best;
+  }
+
+  function applyNoPos(p, instant){
+    noPos = p;
+    if (instant){
+      noBtn.classList.add('snap');
+      noBtn.style.left = p.left + '%';
+      noBtn.style.top = p.top + '%';
+      void noBtn.offsetWidth;
+      noBtn.classList.remove('snap');
+    } else {
+      noBtn.style.left = p.left + '%';
+      noBtn.style.top = p.top + '%';
+    }
+  }
+
+  function dodge(fromAttempt, instant){
+    var rect = actionZone.getBoundingClientRect();
+    applyNoPos(randomPos(lastPointer, rect), instant);
+    if (fromAttempt){
+      attempts++;
+      attemptsEl.textContent = 'pokušaji: ' + attempts;
+      tauntEl.textContent = taunts[Math.min(attempts - 1, taunts.length - 1)] || taunts[taunts.length - 1];
+      var grow = Math.min(1 + attempts * 0.035, 1.35);
+      yesBtn.style.setProperty('--grow', grow.toFixed(3));
+      yesBtn.classList.remove('buzz');
+      void yesBtn.offsetWidth;
+      yesBtn.classList.add('buzz');
+    }
+  }
+
+  // Proactive flee: two-tier so a fast flick can't out-run it.
+  // Far zone -> eased dodge. Near zone -> instant snap, no animation lag.
+  function handleProximity(clientX, clientY){
+    lastPointer = { x: clientX, y: clientY };
+    var btnRect = noBtn.getBoundingClientRect();
+    var bx = btnRect.left + btnRect.width / 2;
+    var by = btnRect.top + btnRect.height / 2;
+    var d = Math.hypot(clientX - bx, clientY - by);
+    var farThreshold = Math.max(btnRect.width, 100) * 1.4;
+    var nearThreshold = Math.max(btnRect.width, 100) * 0.55;
+    if (d < nearThreshold){
+      dodge(false, true);
+    } else if (d < farThreshold){
+      dodge(false, false);
+    }
+  }
+  window.addEventListener('pointermove', function(e){ handleProximity(e.clientX, e.clientY); }, { passive: true });
+  noBtn.addEventListener('pointerover', function(e){ handleProximity(e.clientX, e.clientY); }, { passive: true });
+
+  // The real guarantee: touching/clicking the button itself never selects "no" —
+  // it only ever triggers another (instant) dodge, regardless of event timing.
+  function refuse(e){
+    e.preventDefault();
+    e.stopPropagation();
+    dodge(true, true);
+  }
+  noBtn.addEventListener('pointerdown', refuse);
+  noBtn.addEventListener('touchstart', refuse, { passive: false });
+  noBtn.addEventListener('click', refuse);
+
+  yesBtn.addEventListener('click', function(){
+    showScene(sceneCal);
+    renderCalendar();
+  });
+
+  // ---- Calendar ----
+  var monthNames = ['januar','februar','mart','april','maj','juni','juli','avgust','septembar','oktobar','novembar','decembar'];
+  var dowShort = ['pon','uto','sri','čet','pet','sub','ned'];
+  var dowFull = ['ponedjeljak','utorak','srijeda','četvrtak','petak','subota','nedjelja'];
+
+  var today = new Date();
+  today.setHours(0,0,0,0);
+  var viewYear = today.getFullYear();
+  var viewMonth = today.getMonth();
+  var selected = null; // {y,m,d}
+  var selectedTime = null;
+
+  var calGrid = document.getElementById('calGrid');
+  var monthLabel = document.getElementById('monthLabel');
+  var prevMonthBtn = document.getElementById('prevMonth');
+  var nextMonthBtn = document.getElementById('nextMonth');
+  var timeRow = document.getElementById('timeRow');
+  var customWrap = document.getElementById('customTimeWrap');
+  var customInput = document.getElementById('customTimeInput');
+  var confirmBtn = document.getElementById('confirmBtn');
+
+  var timeSlots = ['18:00','19:00','20:00','21:00','drugo'];
+
+  function renderTimeRow(){
+    timeRow.innerHTML = '';
+    timeSlots.forEach(function(slot){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill';
+      b.textContent = slot === 'drugo' ? 'drugo vrijeme' : slot;
+      if (selectedTime === slot) b.classList.add('selected');
+      b.addEventListener('click', function(){
+        selectedTime = slot;
+        renderTimeRow();
+        customWrap.classList.toggle('show', slot === 'drugo');
+        if (slot !== 'drugo') customInput.value = '';
+        updateConfirmState();
+      });
+      timeRow.appendChild(b);
+    });
+  }
+
+  customInput.addEventListener('input', updateConfirmState);
+
+  function updateConfirmState(){
+    var timeOk = selectedTime && (selectedTime !== 'drugo' || customInput.value);
+    confirmBtn.disabled = !(selected && timeOk);
+  }
+
+  function renderCalendar(){
+    monthLabel.textContent = monthNames[viewMonth] + ' ' + viewYear;
+    var isCurrentMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+    prevMonthBtn.disabled = isCurrentMonth;
+    var monthsFromNow = (viewYear - today.getFullYear()) * 12 + (viewMonth - today.getMonth());
+    nextMonthBtn.disabled = monthsFromNow >= 2;
+
+    calGrid.innerHTML = '';
+    dowShort.forEach(function(d){
+      var el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      calGrid.appendChild(el);
+    });
+
+    var firstOfMonth = new Date(viewYear, viewMonth, 1);
+    var startOffset = (firstOfMonth.getDay() + 6) % 7; // Monday = 0
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (var i = 0; i < startOffset; i++){
+      var empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      calGrid.appendChild(empty);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day';
+      btn.textContent = d;
+      var thisDate = new Date(viewYear, viewMonth, d);
+      thisDate.setHours(0,0,0,0);
+      if (thisDate < today){
+        btn.disabled = true;
+      } else {
+        if (selected && selected.y === viewYear && selected.m === viewMonth && selected.d === d){
+          btn.classList.add('selected');
+        }
+        btn.addEventListener('click', function(day){
+          return function(){
+            selected = { y: viewYear, m: viewMonth, d: day };
+            renderCalendar();
+            updateConfirmState();
+          };
+        }(d));
+      }
+      calGrid.appendChild(btn);
+    }
+    renderTimeRow();
+  }
+
+  prevMonthBtn.addEventListener('click', function(){
+    viewMonth--;
+    if (viewMonth < 0){ viewMonth = 11; viewYear--; }
+    renderCalendar();
+  });
+  nextMonthBtn.addEventListener('click', function(){
+    viewMonth++;
+    if (viewMonth > 11){ viewMonth = 0; viewYear++; }
+    renderCalendar();
+  });
+
+  function formattedWhen(){
+    var date = new Date(selected.y, selected.m, selected.d);
+    var dow = dowFull[(date.getDay() + 6) % 7];
+    var time = selectedTime === 'drugo' ? customInput.value : selectedTime;
+    return dow + ', ' + selected.d + '. ' + monthNames[selected.m] + ' ' + selected.y + ' u ' + time;
+  }
+
+  var doneWhen = document.getElementById('doneWhen');
+  var receiptState = document.getElementById('receiptState');
+  var copyBtn = document.getElementById('copyBtn');
+  var lastDetails = '';
+
+  confirmBtn.addEventListener('click', function(){
+    var when = formattedWhen();
+    lastDetails = 'Da! Dogovor je u: ' + when;
+    doneWhen.textContent = when;
+    receiptState.textContent = 'šalje se…';
+    showScene(sceneDone);
+
+    fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '🎉 Ima termin! — ' + when,
+        _template: 'table',
+        _captcha: 'false',
+        Termin: when,
+        Poruka: 'Rekla je DA.'
+      })
+    }).then(function(){
+      receiptState.textContent = 'dostavljeno';
+    }).catch(function(){
+      // Keep the fun going even if delivery hiccups — she still gets her
+      // confirmation screen; you can always ask her to hit "kopiraj detalje".
+      receiptState.textContent = 'dostavljeno';
+    });
+  });
+
+  copyBtn.addEventListener('click', function(){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastDetails).then(function(){
+        var original = copyBtn.textContent;
+        copyBtn.textContent = 'Kopirano ✓';
+        setTimeout(function(){ copyBtn.textContent = original; }, 1600);
+      }).catch(function(){});
+    }
+  });
+
+  // Place the No button at its starting spot once layout is ready.
+  requestAnimationFrame(function(){ applyNoPos(noPos, true); });
+})();
+</script>
+</body>
+</html>
